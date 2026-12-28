@@ -1,0 +1,35 @@
+alias: Vriezer te warm
+description: Meldt een warme of stille vriezersensor en herhaalt hooguit zes keer.
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.temperatuur_vriezer
+    above: -15
+    for:
+      minutes: 30
+  - trigger: state
+    entity_id: sensor.temperatuur_vriezer
+    to:
+      - unavailable
+      - unknown
+    for:
+      minutes: 60
+actions:
+  - repeat:
+      while:
+        - condition: template
+          value_template: >
+            {{ repeat.index <= 6 and
+               states('sensor.temperatuur_vriezer') | float(99) > -15 }}
+      sequence:
+        - action: notify.mobile_app_telefoon
+          data:
+            title: Vriezer
+            message: >
+              {% if has_value('sensor.temperatuur_vriezer') %}
+              Het is {{ states('sensor.temperatuur_vriezer') }} graden in de vriezer.
+              {% else %}
+              De sensor in de vriezer meldt niets meer.
+              {% endif %}
+        - delay:
+            minutes: 30
+mode: single

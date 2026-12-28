@@ -1,0 +1,41 @@
+alias: Container aan de weg
+description: Herinnert twee keer, tenzij de container al buiten staat.
+triggers:
+  - trigger: time
+    at: "19:00:00"
+    id: eerste
+  - trigger: time
+    at: "21:30:00"
+    id: tweede
+  - trigger: time
+    at: "12:00:00"
+    id: opruimen
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id:
+              - eerste
+              - tweede
+          - condition: time
+            weekday:
+              - tue
+          - condition: state
+            entity_id: input_boolean.container_buiten
+            state: "off"
+        sequence:
+          - action: notify.mobile_app_telefoon
+            data:
+              title: Container
+              message: Morgen wordt hij geleegd. Staat hij al aan de weg?
+      - conditions:
+          - condition: trigger
+            id: opruimen
+          - condition: time
+            weekday:
+              - wed
+        sequence:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.container_buiten
+mode: single

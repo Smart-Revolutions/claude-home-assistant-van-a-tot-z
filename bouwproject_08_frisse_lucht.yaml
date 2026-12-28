@@ -1,0 +1,22 @@
+alias: Frisse lucht
+description: Tip om te luchten, hooguit eens in de twee uur.
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.co2_woonkamer
+    above: 1200
+    for:
+      minutes: 10
+conditions:
+  - condition: time
+    after: "08:00:00"
+    before: "22:00:00"
+  - condition: template
+    value_template: >
+      {{ this.attributes.last_triggered is none or
+         now() - this.attributes.last_triggered > timedelta(hours=2) }}
+actions:
+  - action: notify.mobile_app_telefoon
+    data:
+      title: Frisse lucht
+      message: "CO2 is {{ states('sensor.co2_woonkamer') }} ppm. Even een raam open?"
+mode: single

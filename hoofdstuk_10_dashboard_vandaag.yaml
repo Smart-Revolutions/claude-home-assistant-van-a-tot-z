@@ -1,0 +1,40 @@
+views:
+  - title: Vandaag
+    path: vandaag
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Let op
+          - type: tile
+            entity: binary_sensor.achterdeur
+            name: Achterdeur staat open
+            visibility:
+              - condition: state
+                entity: binary_sensor.achterdeur
+                state: "on"
+          - type: tile
+            entity: sensor.open_ramen
+            name: Ramen
+          - type: tile
+            entity: input_boolean.container_buiten
+            name: Container buiten
+      - type: grid
+        cards:
+          - type: heading
+            heading: Woonkamer
+          - type: tile
+            entity: light.lamp_woonkamer
+            features:
+              - type: light-brightness
+          - type: tile
+            entity: sensor.gemiddelde_temperatuur_beneden
+            name: Beneden
+          - type: button
+            name: Filmavond
+            icon: mdi:movie-open
+            tap_action:
+              action: perform-action
+              perform_action: script.filmavond

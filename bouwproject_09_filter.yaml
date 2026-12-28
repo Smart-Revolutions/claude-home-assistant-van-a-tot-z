@@ -1,0 +1,39 @@
+alias: Filter vervangen
+description: Herinnert na negentig dagen, en daarna elke week.
+triggers:
+  - trigger: time
+    at: "10:00:00"
+    id: controle
+  - trigger: event
+    event_type: mobile_app_notification_action
+    event_data:
+      action: FILTER_VERVANGEN
+    id: gedaan
+actions:
+  - variables:
+      dagen: >
+        {{ (now() - states('input_datetime.filter_vervangen')
+           | as_datetime | as_local).days }}
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: gedaan
+        sequence:
+          - action: input_datetime.set_datetime
+            target:
+              entity_id: input_datetime.filter_vervangen
+            data:
+              date: "{{ now().date() }}"
+      - conditions:
+          - condition: template
+            value_template: "{{ dagen >= 90 and (dagen - 90) % 7 == 0 }}"
+        sequence:
+          - action: notify.mobile_app_telefoon
+            data:
+              title: Filter van de ventilatie
+              message: "Het filter zit er {{ dagen }} dagen in."
+              data:
+                actions:
+                  - action: FILTER_VERVANGEN
+                    title: Vervangen
+mode: queued

@@ -1,0 +1,40 @@
+blueprint:
+  name: Te lang open
+  description: Doet iets als een deur of raam te lang openstaat.
+  domain: automation
+  author: Smart Revolutions
+  input:
+    contact:
+      name: Deur of raam
+      selector:
+        entity:
+          filter:
+            - domain: binary_sensor
+              device_class:
+                - door
+                - window
+    wachttijd:
+      name: Wachttijd
+      description: Hoelang mag het openstaan?
+      default: 10
+      selector:
+        number:
+          min: 1
+          max: 120
+          unit_of_measurement: minuten
+    actie:
+      name: Wat moet er gebeuren?
+      description: Gebruik {{ naam }} in je bericht voor de naam van de deur of het raam.
+      selector:
+        action: {}
+variables:
+  contact: !input contact
+  naam: "{{ state_attr(contact, 'friendly_name') or contact }}"
+triggers:
+  - trigger: state
+    entity_id: !input contact
+    to: "on"
+    for:
+      minutes: !input wachttijd
+actions: !input actie
+mode: single

@@ -1,0 +1,41 @@
+alias: Weekverslag
+description: Claude vat zondag de week samen. Lukt dat niet, dan komen de kale feiten.
+triggers:
+  - trigger: time
+    at: "18:00:00"
+conditions:
+  - condition: time
+    weekday:
+      - sun
+actions:
+  - variables:
+      feiten: >
+        Stroom deze week: {{ states('sensor.stroom_deze_week') }} kWh.
+        Stroom vorige week: {{ states('sensor.stroom_vorige_week') }} kWh.
+        Entiteiten die niet beschikbaar zijn:
+        {{ states | selectattr('state', 'eq', 'unavailable') | list | count }}.
+  - action: ai_task.generate_data
+    data:
+      entity_id: ai_task.claude_ai_task
+      task_name: Weekverslag
+      instructions: >
+        Vat deze feiten samen voor het hele gezin, in gewoon Nederlands. Reken
+        niets uit wat er niet staat en geef geen oorzaken: {{ feiten }}
+      structure:
+        titel:
+          description: Titel van hooguit vijf woorden
+          required: true
+          selector:
+            text:
+        verslag:
+          description: Samenvatting van hooguit drie zinnen
+          required: true
+          selector:
+            text:
+    response_variable: antwoord
+    continue_on_error: true
+  - action: notify.mobile_app_telefoon
+    data:
+      title: "{{ antwoord.data.titel if antwoord is defined else 'Weekverslag' }}"
+      message: "{{ antwoord.data.verslag if antwoord is defined else feiten }}"
+mode: single

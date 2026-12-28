@@ -1,0 +1,25 @@
+alias: Nachtlampje
+description: Zacht licht na een druk op de knop, twintig minuten lang.
+triggers:
+  - trigger: state
+    entity_id: input_button.nachtlampje
+    not_from: unavailable
+    not_to:
+      - unavailable
+      - unknown
+actions:
+  - action: light.turn_on
+    target:
+      entity_id: light.lamp_slaapkamer
+    data:
+      brightness_pct: 10
+  - delay:
+      minutes: 20
+  - condition: numeric_state
+    entity_id: light.lamp_slaapkamer
+    attribute: brightness
+    below: 40
+  - action: light.turn_off
+    target:
+      entity_id: light.lamp_slaapkamer
+mode: restart

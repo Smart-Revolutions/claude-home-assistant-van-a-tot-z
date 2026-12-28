@@ -1,0 +1,40 @@
+alias: Badkamer ventileren
+description: Vergelijkt de badkamer met de gang en stopt na een uur.
+triggers:
+  - trigger: template
+    id: vochtig
+    value_template: >
+      {{ has_value('sensor.luchtvochtigheid_badkamer')
+         and has_value('sensor.luchtvochtigheid_gang')
+         and states('sensor.luchtvochtigheid_badkamer') | float(0)
+         - states('sensor.luchtvochtigheid_gang') | float(0) > 15 }}
+    for:
+      minutes: 2
+  - trigger: template
+    id: droog
+    value_template: >
+      {{ has_value('sensor.luchtvochtigheid_badkamer')
+         and has_value('sensor.luchtvochtigheid_gang')
+         and states('sensor.luchtvochtigheid_badkamer') | float(0)
+         - states('sensor.luchtvochtigheid_gang') | float(0) < 8 }}
+    for:
+      minutes: 10
+  - trigger: state
+    id: te_lang
+    entity_id: switch.ventilator_badkamer
+    to: "on"
+    for:
+      minutes: 60
+actions:
+  - if:
+      - condition: trigger
+        id: vochtig
+    then:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.ventilator_badkamer
+    else:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.ventilator_badkamer
+mode: queued

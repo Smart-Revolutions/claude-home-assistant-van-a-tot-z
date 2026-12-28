@@ -1,0 +1,26 @@
+alias: Dorstige planten
+description: Meldt eenmaal per dag welke planten water nodig hebben.
+triggers:
+  - trigger: time
+    at: "09:00:00"
+actions:
+  - variables:
+      planten:
+        - sensor.vochtigheid_varen
+        - sensor.vochtigheid_ficus
+      droog: >
+        {% set ns = namespace(lijst=[]) %}
+        {% for p in planten if states(p) | is_number and states(p) | float < 20 %}
+          {% set ns.lijst = ns.lijst + [state_attr(p, 'friendly_name') or p] %}
+        {% endfor %}
+        {{ ns.lijst }}
+      stil: "{{ planten | reject('has_value') | list }}"
+  - condition: template
+    value_template: "{{ droog | count + stil | count > 0 }}"
+  - action: notify.mobile_app_telefoon
+    data:
+      title: Planten
+      message: >
+        {% if droog %}Water geven: {{ droog | join(', ') }}.{% endif %}
+        {% if stil %}Geen meting: {{ stil | join(', ') }}.{% endif %}
+mode: single

@@ -1,0 +1,25 @@
+alias: Ochtendbericht
+description: Een kort overzicht op werkdagen, zonder AI.
+triggers:
+  - trigger: time
+    at: "07:00:00"
+conditions:
+  - condition: time
+    weekday:
+      - mon
+      - tue
+      - wed
+      - thu
+      - fri
+actions:
+  - action: notify.mobile_app_telefoon
+    data:
+      title: Goedemorgen
+      message: >
+        {% if has_value('sensor.temperatuur_buiten') %}
+        Buiten is het {{ states('sensor.temperatuur_buiten') | float | round }} graden.
+        {% else %}
+        De buitensensor meldt niets.
+        {% endif %}
+        Ramen: {{ states('sensor.open_ramen') }}.
+mode: single

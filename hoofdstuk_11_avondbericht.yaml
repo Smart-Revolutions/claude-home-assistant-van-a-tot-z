@@ -1,0 +1,26 @@
+alias: Avondbericht
+description: Claude maakt van een paar feiten een leesbaar bericht.
+triggers:
+  - trigger: time
+    at: "21:00:00"
+actions:
+  - variables:
+      feiten: >
+        Ramen: {{ states('sensor.open_ramen') }}.
+        Achterdeur: {{ 'open' if is_state('binary_sensor.achterdeur', 'on') else
+        'dicht' if is_state('binary_sensor.achterdeur', 'off') else 'onbekend' }}.
+        Buiten: {{ states('sensor.temperatuur_buiten') }} graden.
+  - action: ai_task.generate_data
+    data:
+      entity_id: ai_task.claude_ai_task
+      task_name: Avondbericht
+      instructions: >
+        Schrijf in het Nederlands een kort en vriendelijk bericht van hooguit
+        twee zinnen. Gebruik alleen deze feiten en verzin niets: {{ feiten }}
+    response_variable: antwoord
+    continue_on_error: true
+  - action: notify.mobile_app_telefoon
+    data:
+      title: Avondbericht
+      message: "{{ antwoord.data if antwoord is defined else feiten }}"
+mode: single

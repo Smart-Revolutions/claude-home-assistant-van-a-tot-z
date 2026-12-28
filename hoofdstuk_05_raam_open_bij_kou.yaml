@@ -1,0 +1,25 @@
+alias: Raam slaapkamer open bij kou
+description: Meldt een open raam, ook als het pas later koud wordt.
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.raam_slaapkamer
+    to: "on"
+    for: "00:10:00"
+  - trigger: numeric_state
+    entity_id: sensor.temperatuur_buiten
+    below: 10
+    for: "00:05:00"
+conditions:
+  - condition: state
+    entity_id: binary_sensor.raam_slaapkamer
+    state: "on"
+    for: "00:10:00"
+  - condition: numeric_state
+    entity_id: sensor.temperatuur_buiten
+    below: 10
+actions:
+  - action: notify.mobile_app_telefoon
+    data:
+      title: Raam slaapkamer staat open
+      message: "Het is buiten {{ states('sensor.temperatuur_buiten') }} graden."
+mode: single

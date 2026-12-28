@@ -1,0 +1,14 @@
+alias: Tuinlamp uit
+description: Zet de tuinlamp om elf uur uit, als hij nog aan is.
+triggers:
+  - trigger: time
+    at: "23:00:00"
+conditions:
+  - condition: state
+    entity_id: light.lamp_tuin
+    state: "on"
+actions:
+  - action: light.turn_off
+    target:
+      entity_id: light.lamp_tuin
+mode: single

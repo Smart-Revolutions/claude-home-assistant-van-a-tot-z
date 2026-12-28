@@ -1,0 +1,11 @@
+alias: Achterdeur te lang open
+use_blueprint:
+  path: smartrevolutions/te_lang_open.yaml
+  input:
+    contact: binary_sensor.achterdeur
+    wachttijd: 5
+    actie:
+      - action: notify.mobile_app_telefoon
+        data:
+          title: Nog open
+          message: "{{ naam }} staat al een tijdje open."
